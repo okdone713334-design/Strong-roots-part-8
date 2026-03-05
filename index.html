@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Bet · Matching Quiz (1-50) · Anton Chekhov</title>
+    <title>The Bet · Matching Quiz (26-50) · Anton Chekhov</title>
     <style>
         * {
             margin: 0;
@@ -442,7 +442,7 @@
         <div class="header-3d">
             <div class="glow-title"><span>⚖️</span> THE BET <span>⚖️</span></div>
             <div class="author-3d">Anton Chekhov</div>
-            <div class="fifty-3d">📜 MATCHING QUIZ (25-50) 📜</div>
+            <div class="fifty-3d">📜 MATCHING QUIZ (26-50) 📜</div>
         </div>
 
         <!-- progress + streak -->
@@ -477,13 +477,13 @@
 
         <!-- review & score -->
         <div class="review-3d" id="reviewContainer" style="display: none;"></div>
-        <div class="score-3d" id="scoreDisplay" style="display: none;">🏆 <span id="scoreValue">0</span>/50</div>
+        <div class="score-3d" id="scoreDisplay" style="display: none;">🏆 <span id="scoreValue">0</span>/25</div>
         <div class="restart-3d" id="restartBtn">⟲ RESTART</div>
     </div>
 
     <script>
         (function() {
-            // 50 Matching questions 1 to 50 (The Bet) - All in English
+            // 25 Matching questions 26 to 50 (The Bet) - All in English
             const questions = [
                 {
                     q: "26. Match the prisoner's imaginary experiences:",
@@ -673,7 +673,8 @@
                     let cls = 'num-chip-3d';
                     if (i === currentIdx) cls += ' current-chip';
                     if (answerStatus[i]) cls += ' answered-chip';
-                    html += `<div class="${cls}" data-qidx="${i}">${i+1}</div>`;
+                    // i+26 দিয়ে 26 থেকে 50 পর্যন্ত নাম্বার দেখানো হচ্ছে
+                    html += `<div class="${cls}" data-qidx="${i}">${i+26}</div>`;
                 }
                 numberScroll.innerHTML = html;
                 document.querySelectorAll('.num-chip-3d').forEach(ch => {
@@ -779,7 +780,7 @@
                 if (wrongs.length===0) reviewDiv.innerHTML = '<div>✨ perfect so far</div>';
                 else {
                     let rev = '';
-                    wrongs.slice(0,4).forEach(w => rev += `<div>• Q${w+1} (correct: ${questions[w].correctPair})</div>`);
+                    wrongs.slice(0,4).forEach(w => rev += `<div>• Q${w+26} (correct: ${questions[w].correctPair})</div>`);
                     if (wrongs.length>4) rev += `<div>... +${wrongs.length-4} more</div>`;
                     reviewDiv.innerHTML = rev;
                 }
@@ -813,4 +814,4 @@
         })();
     </script>
 </body>
-  </html>
+</html>
