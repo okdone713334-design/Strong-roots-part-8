@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Bet · Matching Quiz (1-50) · Anton Chekhov</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 40% 30%, #2a4f45, #0f2e2a 90%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            padding: 8px;
+            margin: 0;
+            perspective: 1200px;
+        }
+
+        /* main 3D card */
+        .threeD-card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(235, 225, 200, 0.94);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 60px 60px 50px 50px;
+            padding: 20px 16px 15px 16px;
+            box-shadow: 
+                0 30px 40px -15px #000000cc,
+                0 0 0 2px #ccb48c,
+                inset 0 -8px 12px #9f8f64,
+                inset 0 8px 12px #ffffe0;
+            transform: rotateX(2deg) rotateY(-0.5deg) translateZ(8px);
+            border: 1px solid #dbbc8c;
+            transition: transform 0.2s;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .threeD-card:hover {
+            transform: rotateX(1deg) rotateY(-0.2deg) translateZ(12px);
+        }
+
+        /* header */
+        .header-3d {
+            text-align: center;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 8px 6px #00000050);
+        }
+        .glow-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(145deg, #2b5e4e, #6b7a4a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 4px 4px 0 #b8a87c, 6px 6px 10px #00000070;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .glow-title span {
+            font-size: 2.0rem;
+            filter: drop-shadow(0 0 6px #ecd67a);
+        }
+        .author-3d {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: #3b6350;
+            color: #fcf0d5;
+            display: inline-block;
+            padding: 5px 28px;
+            border-radius: 60px;
+            border: 3px solid #cfb07c;
+            box-shadow: 0 10px 0 #2a473a, 0 12px 18px black;
+            margin: 4px 0 4px;
+            transform: rotate(-0.5deg);
+        }
+        .fifty-3d {
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: #584a2f;
+            color: #ffeec9;
+            padding: 5px 25px;
+            border-radius: 60px;
+            border: 2px solid #c2a158;
+            box-shadow: inset 0 -5px 0 #423b22, 0 8px 0 #3d311b;
+            display: inline-block;
+            transform: translateY(-3px);
+            margin-bottom: 5px;
+        }
+
+        /* progress row */
+        .progress-3d {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #7f8f7a80;
+            padding: 5px 12px 5px 16px;
+            border-radius: 50px;
+            border: 2px solid #b8a16e;
+            box-shadow: inset 0 2px 8px #e8dbaa, 0 6px 0 #556845;
+            margin: 4px 0 8px;
+        }
+        .prog-track {
+            flex: 1;
+            height: 16px;
+            background: #2d4035;
+            border-radius: 30px;
+            border: 2px solid #a18f5a;
+            overflow: hidden;
+            box-shadow: inset 0 3px 6px #1f2d22;
+        }
+        .prog-glow {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #edd48b, #d69d3a);
+            border-radius: 30px;
+            box-shadow: 0 0 18px #f8b551;
+            transition: width 0.3s;
+        }
+        .streak-3d {
+            background: #6f563a;
+            color: #ffeec9;
+            padding: 4px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border: 2px solid #e7b56c;
+            box-shadow: 0 5px 0 #4f3f26, inset 0 2px 10px #ffd994;
+            white-space: nowrap;
+        }
+
+        /* question panel */
+        .question-vault {
+            background: #e3ddc0;
+            border-radius: 42px;
+            padding: 18px 16px;
+            border: 3px solid #a3905e;
+            box-shadow: inset 0 -8px 0 #8b7b4f, inset 0 8px 12px #ffffe0, 0 18px 20px -8px #000000b0;
+            margin-bottom: 6px;
+        }
+        .q-3d {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f4030;
+            line-height: 1.45;
+            padding-left: 12px;
+            border-left: 12px solid #bf954b;
+            text-shadow: 1px 1px 0 #dbd6a4;
+            margin-bottom: 18px;
+            white-space: pre-wrap;
+        }
+
+        /* matching box style */
+        .matching-box {
+            background: #efe9d0;
+            border-radius: 30px;
+            padding: 18px 14px;
+            border: 3px solid #a3905e;
+            box-shadow: inset 0 2px 8px #ffffdd, 0 6px 0 #7e8a5f;
+            margin: 15px 0 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .columns-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .col {
+            background: #d9d0aa;
+            border-radius: 30px;
+            padding: 12px 10px;
+            min-width: 160px;
+            flex: 1;
+            border: 2px solid #8b7d48;
+            box-shadow: inset 0 1px 6px #fffde7;
+        }
+        .col h4 {
+            text-align: center;
+            background: #5f6b42;
+            color: #fff8e0;
+            padding: 8px 0;
+            border-radius: 40px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #eac382;
+        }
+        .col-item {
+            padding: 8px 12px;
+            margin: 6px 0;
+            background: #f5f0d7;
+            border-radius: 40px;
+            border: 2px solid #9f8b54;
+            font-weight: 600;
+            color: #1f4030;
+            text-align: center;
+            font-size: 1.0rem;
+        }
+        .match-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .opt-3d {
+            background: #f5f2dd;
+            border: 3px solid #8f7b48;
+            border-radius: 60px;
+            padding: 12px 18px 12px 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 600;
+            font-size: 1.0rem;
+            color: #1f3f2f;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #5f6b52, 0 10px 18px #1a2f2f80;
+            transition: 0.08s linear;
+            transform: translateY(-2px);
+        }
+        .opt-3d:active {
+            transform: translateY(5px);
+            box-shadow: 0 4px 0 #5f6b52, 0 10px 18px #1a2f2f80;
+        }
+        .opt-3d.disabled {
+            pointer-events: none;
+            filter: brightness(1.05);
+            opacity: 0.95;
+        }
+        .opt-3d.correct {
+            background: #bfddb0;
+            border-color: #3c854a;
+            box-shadow: 0 5px 0 #2a6b32, 0 10px 18px #1d5428;
+        }
+        .opt-3d.wrong {
+            background: #f3cfbe;
+            border-color: #b1583a;
+            box-shadow: 0 5px 0 #944b30, 0 10px 18px #692d1b;
+        }
+        .letter-3d {
+            background: #5f6f4a;
+            min-width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #fcf3cf;
+            border: 3px solid #eac382;
+            box-shadow: 0 4px 0 #3f4739;
+        }
+        .correct .letter-3d { background: #1f7845; border-color: #f7eca9; }
+        .wrong .letter-3d { background: #b6492e; border-color: #ffdbaa; }
+
+        .feedback-3d {
+            background: #c0bc97;
+            border-radius: 50px;
+            padding: 8px 22px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+            border: 2px solid #888259;
+            box-shadow: inset 0 2px 8px #fffbc2, 0 5px 0 #5e6253;
+            color: #1f3832;
+            font-size: 0.95rem;
+        }
+
+        /* bottom controls */
+        .bottom-controls {
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-3d {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+        .nav-btn-3d {
+            flex: 1;
+            background: #ccbf9b;
+            border: 4px solid #857652;
+            border-radius: 60px;
+            padding: 12px 5px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #1d3f3f;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #616653, 0 8px 14px #00000060;
+            transition: 0.06s;
+            transform: translateY(-3px);
+        }
+        .nav-btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #616653, 0 8px 14px #00000060;
+        }
+        .nav-btn-3d:disabled {
+            opacity: 0.45;
+            transform: translateY(0);
+            box-shadow: 0 5px 0 #4f5453;
+            pointer-events: none;
+        }
+
+        /* horizontal scroller - fixed centered label */
+        .chip-scroller {
+            background: #687a6580;
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 10px 8px;
+            border: 3px solid #aa9457;
+            box-shadow: inset 0 2px 8px #f3efba, 0 8px 0 #49564c;
+            margin: 4px 0 5px;
+        }
+        .scroll-label-3d {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #17322a;
+            background: #cfc1a6;
+            padding: 6px 18px;
+            border-radius: 40px;
+            margin: 0 auto 12px auto;
+            border: 2px solid #9e884b;
+            box-shadow: inset 0 2px 8px #fff7cf, 0 4px 0 #5f6b59;
+            transform: translateY(-3px);
+            width: fit-content;
+            text-align: center;
+            display: table;
+        }
+        .chip-horizontal {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 5px 2px 10px 2px;
+            scrollbar-width: thin;
+            scrollbar-color: #9b884b #dacaa4;
+            -webkit-overflow-scrolling: touch;
+        }
+        .chip-horizontal::-webkit-scrollbar {
+            height: 6px;
+        }
+        .chip-horizontal::-webkit-scrollbar-thumb {
+            background: #9b884b;
+            border-radius: 30px;
+        }
+        .num-chip-3d {
+            min-width: 46px;
+            height: 46px;
+            border-radius: 40px;
+            background: #e3dcb1;
+            border: 4px solid #877e43;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #232b1a;
+            box-shadow: 0 6px 0 #535f4a, 0 6px 12px #00000070;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: 0.05s;
+        }
+        .num-chip-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #535f4a, 0 6px 12px #00000070;
+        }
+        .num-chip-3d.current-chip {
+            background: #d8b567;
+            border-color: #6b592b;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 4px #f7da95, 0 6px 0 #5c512b;
+        }
+        .num-chip-3d.answered-chip {
+            background: #adcf9a;
+            border-color: #468049;
+        }
+
+        /* review and score */
+        .review-3d {
+            background: #c5bc93;
+            border-radius: 40px;
+            padding: 10px 14px;
+            max-height: 80px;
+            overflow-y: auto;
+            border: 3px solid #96874d;
+            box-shadow: inset 0 0 12px #ffffdd;
+            font-size: 0.85rem;
+            margin: 6px 0 4px;
+        }
+        .score-3d {
+            background: #a59960;
+            border-radius: 60px;
+            padding: 8px 18px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-align: center;
+            border: 5px solid #ecd998;
+            box-shadow: 0 6px 0 #5f6653, inset 0 2px 16px #ffffcf;
+            margin: 6px 0 2px;
+        }
+        .restart-3d {
+            background: #5d6a58;
+            color: #fcf2bf;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border: 4px solid #caac64;
+            box-shadow: 0 10px 0 #3a4942, 0 8px 18px black;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.08s;
+            transform: translateY(-3px);
+            margin-top: 5px;
+        }
+        .restart-3d:active {
+            transform: translateY(5px);
+            box-shadow: 0 5px 0 #3a4942, 0 8px 18px black;
+        }
+    </style>
+</head>
+<body>
+    <div class="threeD-card" id="quizCard">
+        <!-- header -->
+        <div class="header-3d">
+            <div class="glow-title"><span>⚖️</span> THE BET <span>⚖️</span></div>
+            <div class="author-3d">Anton Chekhov</div>
+            <div class="fifty-3d">📜 MATCHING QUIZ (25-50) 📜</div>
+        </div>
+
+        <!-- progress + streak -->
+        <div class="progress-3d">
+            <div class="prog-track"><div class="prog-glow" id="progressFill"></div></div>
+            <div class="streak-3d" id="streakDisplay">🔥 0</div>
+        </div>
+
+        <!-- question panel with matching columns -->
+        <div class="question-vault" id="questionVault">
+            <div class="q-3d" id="questionText">Loading...</div>
+            <div id="matchingContainer"></div>
+            <div class="options-3d" id="optionsContainer"></div>
+            <div class="feedback-3d" id="feedbackMsg">✨ select the correct match pair</div>
+        </div>
+
+        <!-- bottom controls -->
+        <div class="bottom-controls">
+            <div class="nav-3d">
+                <button class="nav-btn-3d" id="prevBtn" disabled>◀ PREV</button>
+                <button class="nav-btn-3d" id="nextBtn">NEXT ▶</button>
+            </div>
+
+            <!-- horizontal number scroller - with centered label in Bangla -->
+            <div class="chip-scroller">
+                <div class="scroll-label-3d">
+                    📌 যে কোন প্রশ্ন দেখতে নাম্বারে ক্লিক করুন
+                </div>
+                <div class="chip-horizontal" id="numberScroll"></div>
+            </div>
+        </div>
+
+        <!-- review & score -->
+        <div class="review-3d" id="reviewContainer" style="display: none;"></div>
+        <div class="score-3d" id="scoreDisplay" style="display: none;">🏆 <span id="scoreValue">0</span>/50</div>
+        <div class="restart-3d" id="restartBtn">⟲ RESTART</div>
+    </div>
+
+    <script>
+        (function() {
+            // 50 Matching questions 1 to 50 (The Bet) - All in English
+            const questions = [
+                {
+                    q: "26. Match the prisoner's imaginary experiences:",
+                    colA: ["A. Beauties visited", "B. Climbed peaks of", "C. Watched from there", "D. Saw from there"],
+                    colB: ["1. Elburz and Mont Blanc", "2. At night", "3. Lightning", "4. Green forests, fields, rivers"],
+                    correctPair: "A-2, B-1, C-3, D-4"
+                },
+                {
+                    q: "27. Match the prisoner's imaginary experiences (continued):",
+                    colA: ["A. Heard singing of", "B. Touched wings of", "C. Fling himself into", "D. Preached"],
+                    colB: ["1. Bottomless pit", "2. The sirens", "3. New religions", "4. Comely devils"],
+                    correctPair: "A-2, B-4, C-1, D-3"
+                },
+                {
+                    q: "28. Match the prisoner's wisdom:",
+                    colA: ["A. Books gave him", "B. Thought of man is", "C. He is wiser than", "D. Now he despises"],
+                    colB: ["1. All of you", "2. His books and wisdom", "3. Wisdom", "4. Compressed in his brain"],
+                    correctPair: "A-3, B-4, C-1, D-2"
+                },
+                {
+                    q: "29. Match the prisoner's philosophy:",
+                    colA: ["A. Worldly things are", "B. Like a", "C. Death will wipe", "D. Posterity will"],
+                    colB: ["1. Burn or freeze", "2. Mirage", "3. Worthless and fleeting", "4. Proud people off earth"],
+                    correctPair: "A-3, B-2, C-4, D-1"
+                },
+                {
+                    q: "30. Match the prisoner's criticism:",
+                    colA: ["A. People have taken", "B. People marvel at", "C. He marvels at", "D. He doesn't want to"],
+                    colB: ["1. Those who exchange heaven for earth", "2. Lies for truth", "3. Understand them", "4. Strange natural events"],
+                    correctPair: "A-2, B-4, C-1, D-3"
+                },
+                {
+                    q: "31. Match the renunciation:",
+                    colA: ["A. To prove his despise", "B. Once dreamed of millions as", "C. Now he", "D. Will break compact by"],
+                    colB: ["1. Paradise", "2. Renounces the two million", "3. Despises them", "4. Leaving five hours early"],
+                    correctPair: "A-2, B-1, C-3, D-4"
+                },
+                {
+                    q: "32. Match the banker's reaction:",
+                    colA: ["A. After reading", "B. Did to the prisoner", "C. Left the lodge", "D. Felt contempt"],
+                    colB: ["1. Greater than ever before", "2. Laid page on table", "3. Kissed him on head", "4. Weeping"],
+                    correctPair: "A-2, B-3, C-4, D-1"
+                },
+                {
+                    q: "33. Match the banker's feelings:",
+                    colA: ["A. At no other time", "B. Even when", "C. When got home", "D. Kept him from sleeping"],
+                    colB: ["1. He lay on bed", "2. His tears and emotion", "3. He had lost heavily", "4. Had he felt such contempt"],
+                    correctPair: "A-4, B-3, C-1, D-2"
+                },
+                {
+                    q: "34. Match the next morning:",
+                    colA: ["A. Who ran in", "B. Their faces", "C. What they saw", "D. Prisoner had"],
+                    colB: ["1. Pale", "2. The watchmen", "3. Disappeared", "4. Climbed out window"],
+                    correctPair: "A-2, B-1, C-4, D-3"
+                },
+                {
+                    q: "35. Match the banker's final actions:",
+                    colA: ["A. Went with", "B. Made sure of", "C. Took from table", "D. Locked in"],
+                    colB: ["1. The flight of prisoner", "2. Fireproof safe", "3. The servants", "4. The renunciation writing"],
+                    correctPair: "A-3, B-1, C-4, D-2"
+                },
+                {
+                    q: "36. Match the reason for taking the writing:",
+                    colA: ["A. To avoid", "B. Unnecessary", "C. The writing renounced", "D. Banker locked it in"],
+                    colB: ["1. Talk", "2. The millions", "3. Arousing", "4. Fireproof safe"],
+                    correctPair: "A-3, B-1, C-2, D-4"
+                },
+                {
+                    q: "37. Match the party guests:",
+                    colA: ["A. Many were", "B. Conversations were", "C. Talked about", "D. Capital punishment"],
+                    colB: ["1. Interesting", "2. Clever men", "3. Was discussed", "4. Among other things"],
+                    correctPair: "A-2, B-1, C-4, D-3"
+                },
+                {
+                    q: "38. Match the guests' views:",
+                    colA: ["A. Considered death penalty", "B. Out of date and", "C. Unsuitable for", "D. Should be replaced by"],
+                    colB: ["1. Immoral", "2. Life imprisonment", "3. Christian States", "4. Out of date"],
+                    correctPair: "A-4, B-1, C-3, D-2"
+                },
+                {
+                    q: "39. Match the banker's argument:",
+                    colA: ["A. Has not tried", "B. Judge a priori", "C. Death penalty kills", "D. Life imprisonment kills"],
+                    colB: ["1. More moral and humane", "2. Either punishment", "3. Slowly", "4. At once"],
+                    correctPair: "A-2, B-1, C-4, D-3"
+                },
+                {
+                    q: "40. Match the young lawyer's statement:",
+                    colA: ["A. Both sentences are", "B. If had to choose", "C. Would choose", "D. To live anyhow"],
+                    colB: ["1. Life imprisonment", "2. Is better than not at all", "3. Equally immoral", "4. Between them"],
+                    correctPair: "A-3, B-4, C-1, D-2"
+                },
+                {
+                    q: "41. Match the banker's bet:",
+                    colA: ["A. Struck the table", "B. Shouted at", "C. Bet you wouldn't stay", "D. For five years in"],
+                    colB: ["1. Two millions", "2. Solitary confinement", "3. The young man", "4. With his fist"],
+                    correctPair: "A-4, B-3, C-1, D-2"
+                },
+                {
+                    q: "42. Match the lawyer's response:",
+                    colA: ["A. If you mean that", "B. I'll take the bet", "C. Would stay not five", "D. But fifteen"],
+                    colB: ["1. In earnest", "2. But fifteen years", "3. Years", "4. But I would stay"],
+                    correctPair: "A-1, B-4, C-2, D-3"
+                },
+                {
+                    q: "43. Match the banker's supper remarks:",
+                    colA: ["A. Think better of it", "B. To me two millions", "C. You are losing", "D. Three or four best"],
+                    colB: ["1. Years of your life", "2. Are a trifle", "3. While there is time", "4. Young man"],
+                    correctPair: "A-3, B-2, C-4, D-1"
+                },
+                {
+                    q: "44. Match the banker's warning:",
+                    colA: ["A. Voluntary confinement", "B. Harder to bear than", "C. Thought that you have", "D. Will poison your"],
+                    colB: ["1. Compulsory", "2. Whole existence", "3. Is a great deal", "4. The right to step out"],
+                    correctPair: "A-3, B-1, C-4, D-2"
+                },
+                {
+                    q: "45. Match the banker's reflection:",
+                    colA: ["A. What was the object", "B. What is the good", "C. Can it prove", "D. It was all"],
+                    colB: ["1. Nonsensical and meaningless", "2. Death penalty better or worse", "3. Of that bet", "4. Of that man's losing"],
+                    correctPair: "A-3, B-4, C-2, D-1"
+                },
+                {
+                    q: "46. Match the banker's conclusion:",
+                    colA: ["A. On my part", "B. Caprice of", "C. On his part", "D. Simple greed"],
+                    colB: ["1. A pampered man", "2. For money", "3. It was", "4. Simple greed"],
+                    correctPair: "A-3, B-1, C-4, D-2"
+                },
+                {
+                    q: "47. Match the agreement details:",
+                    colA: ["A. Under strictest", "B. In one of the", "C. In banker's", "D. Not free to cross"],
+                    colB: ["1. Garden", "2. Lodges", "3. Supervision", "4. The threshold"],
+                    correctPair: "A-3, B-2, C-1, D-4"
+                },
+                {
+                    q: "48. Match the forbidden things:",
+                    colA: ["A. Not to see", "B. Not to hear", "C. Not to receive", "D. Human beings"],
+                    colB: ["1. The human voice", "2. Human beings", "3. Letters and newspapers", "4. Was forbidden"],
+                    correctPair: "A-2, B-1, C-3, D-4"
+                },
+                {
+                    q: "49. Match the permitted things:",
+                    colA: ["A. Musical instrument", "B. Write letters", "C. Drink", "D. Smoke"],
+                    colB: ["1. Wine", "2. And books", "3. Was allowed", "4. Tobacco"],
+                    correctPair: "A-2, B-3, C-1, D-4"
+                },
+                {
+                    q: "50. Match the time details:",
+                    colA: ["A. Beginning date", "B. Ending date", "C. Beginning time", "D. Ending time"],
+                    colB: ["1. November 14, 1885", "2. Twelve o'clock", "3. November 14, 1870", "4. Twelve o'clock"],
+                    correctPair: "A-3, B-1, C-2, D-4"
+                }
+            ];
+
+            let currentIdx = 0;
+            let userAnswers = new Array(questions.length).fill(null);
+            let answerStatus = new Array(questions.length).fill(false);
+            let streak = 0;
+
+            // DOM elements
+            const qText = document.getElementById('questionText');
+            const matchingContainer = document.getElementById('matchingContainer');
+            const optsDiv = document.getElementById('optionsContainer');
+            const feedbackDiv = document.getElementById('feedbackMsg');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressFill = document.getElementById('progressFill');
+            const streakSpan = document.getElementById('streakDisplay');
+            const numberScroll = document.getElementById('numberScroll');
+            const reviewDiv = document.getElementById('reviewContainer');
+            const scoreDiv = document.getElementById('scoreDisplay');
+            const scoreSpan = document.getElementById('scoreValue');
+            const restartBtn = document.getElementById('restartBtn');
+
+            function computeScore() {
+                return userAnswers.reduce((acc, ans, idx) => acc + (ans && ans === questions[idx].correctPair ? 1 : 0), 0);
+            }
+            function answeredCount() { return answerStatus.filter(Boolean).length; }
+
+            function updateProgressAndStreak() {
+                progressFill.style.width = (answeredCount()/questions.length)*100 + '%';
+                streakSpan.innerHTML = `🔥 ${streak}`;
+            }
+
+            function renderNumberScroll() {
+                let html = '';
+                for (let i=0; i<questions.length; i++) {
+                    let cls = 'num-chip-3d';
+                    if (i === currentIdx) cls += ' current-chip';
+                    if (answerStatus[i]) cls += ' answered-chip';
+                    html += `<div class="${cls}" data-qidx="${i}">${i+1}</div>`;
+                }
+                numberScroll.innerHTML = html;
+                document.querySelectorAll('.num-chip-3d').forEach(ch => {
+                    ch.addEventListener('click', () => {
+                        let idx = ch.dataset.qidx;
+                        if (idx !== undefined) { currentIdx = parseInt(idx); renderQuestion(); renderNumberScroll(); }
+                    });
+                });
+            }
+
+            function renderQuestion() {
+                const q = questions[currentIdx];
+                qText.innerText = q.q;
+                
+                // Render matching columns
+                let matchingHtml = `
+                    <div class="matching-box">
+                        <div class="columns-container">
+                            <div class="col">
+                                <h4>Column A</h4>
+                                ${q.colA.map(item => `<div class="col-item">${item}</div>`).join('')}
+                            </div>
+                            <div class="col">
+                                <h4>Column B</h4>
+                                ${q.colB.map(item => `<div class="col-item">${item}</div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                matchingContainer.innerHTML = matchingHtml;
+                
+                // Render options (A, B, C, D format)
+                const letters = ['A', 'B', 'C', 'D'];
+                // Create 4 different wrong options + one correct
+                const correctOpt = q.correctPair;
+                
+                // Generate plausible wrong options based on the correct one
+                const pairs = correctOpt.split(', ');
+                let wrong1 = pairs.map(p => {
+                    let [a, b] = p.split('-');
+                    return `${a}-${(parseInt(b) % 4) + 1}`;
+                }).join(', ');
+                
+                let wrong2 = pairs.map(p => {
+                    let [a, b] = p.split('-');
+                    return `${a}-${((parseInt(b) + 1) % 4) + 1}`;
+                }).join(', ');
+                
+                let wrong3 = pairs.map(p => {
+                    let [a, b] = p.split('-');
+                    return `${a}-${((parseInt(b) + 2) % 4) + 1}`;
+                }).join(', ');
+                
+                let allOptions = [correctOpt, wrong1, wrong2, wrong3];
+                
+                // Shuffle options
+                allOptions = allOptions.sort(() => Math.random() - 0.5);
+                
+                let optionsHtml = '';
+                for (let i=0; i<4; i++) {
+                    let extraClass = '';
+                    if (answerStatus[currentIdx]) {
+                        if (userAnswers[currentIdx] === allOptions[i]) extraClass = (allOptions[i] === correctOpt) ? 'correct' : 'wrong';
+                        else if (allOptions[i] === correctOpt) extraClass = 'correct';
+                    }
+                    const disabled = answerStatus[currentIdx] ? 'disabled' : '';
+                    optionsHtml += `<div class="opt-3d ${extraClass} ${disabled}" data-opt="${allOptions[i]}">
+                        <span class="letter-3d">${letters[i]}</span>
+                        <span>${allOptions[i]}</span>
+                    </div>`;
+                }
+                optsDiv.innerHTML = optionsHtml;
+                
+                if (!answerStatus[currentIdx]) {
+                    document.querySelectorAll('.opt-3d').forEach(opt => {
+                        opt.addEventListener('click', e => {
+                            if (answerStatus[currentIdx]) return;
+                            const selected = opt.dataset.opt;
+                            userAnswers[currentIdx] = selected;
+                            answerStatus[currentIdx] = true;
+                            if (selected === correctOpt) streak++; else streak = 0;
+                            updateProgressAndStreak();
+                            renderQuestion();
+                            renderNumberScroll();
+                            updateReviewAndScore();
+                        });
+                    });
+                }
+                
+                feedbackDiv.innerText = answerStatus[currentIdx] 
+                    ? (userAnswers[currentIdx] === correctOpt ? '✅ Correct match!' : `❌ Correct match: ${correctOpt}`) 
+                    : '✨ select the correct matching pair';
+                prevBtn.disabled = (currentIdx === 0);
+                nextBtn.disabled = (currentIdx === questions.length - 1);
+            }
+
+            function updateReviewAndScore() {
+                let s = computeScore();
+                scoreSpan.innerText = s;
+                if (answeredCount()>0) scoreDiv.style.display = 'block';
+                let wrongs = [];
+                for (let i=0; i<questions.length; i++) if (answerStatus[i] && userAnswers[i] !== questions[i].correctPair) wrongs.push(i);
+                if (wrongs.length===0) reviewDiv.innerHTML = '<div>✨ perfect so far</div>';
+                else {
+                    let rev = '';
+                    wrongs.slice(0,4).forEach(w => rev += `<div>• Q${w+1} (correct: ${questions[w].correctPair})</div>`);
+                    if (wrongs.length>4) rev += `<div>... +${wrongs.length-4} more</div>`;
+                    reviewDiv.innerHTML = rev;
+                }
+                reviewDiv.style.display = 'block';
+            }
+
+            function goPrev() { if (currentIdx > 0) { currentIdx--; renderQuestion(); renderNumberScroll(); } }
+            function goNext() { if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); renderNumberScroll(); } }
+            prevBtn.addEventListener('click', goPrev);
+            nextBtn.addEventListener('click', goNext);
+
+            function restart() {
+                currentIdx = 0; 
+                userAnswers.fill(null); 
+                answerStatus.fill(false); 
+                streak = 0;
+                updateProgressAndStreak(); 
+                renderQuestion(); 
+                renderNumberScroll(); 
+                reviewDiv.style.display = 'none'; 
+                scoreDiv.style.display = 'none';
+            }
+            restartBtn.addEventListener('click', restart);
+
+            // Initial render
+            renderNumberScroll();
+            renderQuestion();
+            updateProgressAndStreak();
+            reviewDiv.style.display = 'none';
+            scoreDiv.style.display = 'none';
+        })();
+    </script>
+</body>
+  </html>
